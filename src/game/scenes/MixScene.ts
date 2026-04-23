@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { GameData } from "@/game/types";
+import { createDataURL } from "@/game/utils/base64";
 
 interface IngredientDrop {
   key: string;
@@ -63,15 +64,13 @@ export default class MixScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image(
-      "spoon",
-      `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="150" viewBox="0 0 60 150">
+    const spoonSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="150" viewBox="0 0 60 150">
         <rect x="22" y="60" width="16" height="85" rx="8" fill="#8B4513"/>
         <ellipse cx="30" cy="30" rx="25" ry="28" fill="#C0C0C0"/>
         <ellipse cx="30" cy="28" rx="20" ry="22" fill="#D3D3D3"/>
         <ellipse cx="25" cy="22" rx="8" ry="10" fill="#FFFFFF" opacity="0.4"/>
-      </svg>`)}`
-    );
+      </svg>`;
+    this.load.image("spoon", createDataURL(spoonSVG));
 
     this.ingredientList.forEach((ing) => {
       const svg = this.createIngredientSVG(ing.color, ing.icon);
@@ -81,10 +80,11 @@ export default class MixScene extends Phaser.Scene {
 
   private createIngredientSVG(color: number, icon: string): string {
     const colorHex = "#" + color.toString(16).padStart(6, "0");
-    return `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
       <circle cx="40" cy="40" r="35" fill="${colorHex}" stroke="#FFFFFF" stroke-width="3"/>
       <text x="40" y="48" font-size="32" text-anchor="middle" dominant-baseline="middle">${icon}</text>
-    </svg>`)}`;
+    </svg>`;
+    return createDataURL(svgContent);
   }
 
   create() {

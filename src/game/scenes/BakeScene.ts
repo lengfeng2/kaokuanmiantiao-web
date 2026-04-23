@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { GameData } from "@/game/types";
+import { createDataURL } from "@/game/utils/base64";
 
 interface LasagnaLayer {
   key: string;
@@ -61,13 +62,11 @@ export default class BakeScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image(
-      "oven-handle",
-      `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20" viewBox="0 0 100 20">
+    const ovenHandleSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20" viewBox="0 0 100 20">
         <rect x="0" y="2" width="100" height="16" rx="8" fill="#4A4A4A"/>
         <rect x="5" y="6" width="90" height="8" rx="4" fill="#6B6B6B"/>
-      </svg>`)}`
-    );
+      </svg>`;
+    this.load.image("oven-handle", createDataURL(ovenHandleSVG));
   }
 
   create() {

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { GameData } from "@/game/types";
+import { createDataURL } from "@/game/utils/base64";
 
 interface LayerIngredient {
   key: string;
@@ -63,10 +64,11 @@ export default class LayerScene extends Phaser.Scene {
 
   private createLayerSVG(color: number, icon: string): string {
     const colorHex = "#" + color.toString(16).padStart(6, "0");
-    return `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80" viewBox="0 0 100 80">
+    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80" viewBox="0 0 100 80">
       <rect x="5" y="5" width="90" height="70" rx="10" fill="${colorHex}" stroke="#FFFFFF" stroke-width="3"/>
       <text x="50" y="50" font-size="36" text-anchor="middle" dominant-baseline="middle">${icon}</text>
-    </svg>`)}`;
+    </svg>`;
+    return createDataURL(svgContent);
   }
 
   create() {

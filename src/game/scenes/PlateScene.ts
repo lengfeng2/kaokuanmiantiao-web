@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { GameData } from "@/game/types";
+import { createDataURL } from "@/game/utils/base64";
 
 interface Decoration {
   key: string;
@@ -73,10 +74,11 @@ export default class PlateScene extends Phaser.Scene {
 
   private createDecorationSVG(color: number, icon: string): string {
     const colorHex = "#" + color.toString(16).padStart(6, "0");
-    return `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70" viewBox="0 0 70 70">
+    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70" viewBox="0 0 70 70">
       <circle cx="35" cy="35" r="30" fill="${colorHex}" stroke="#FFFFFF" stroke-width="3"/>
       <text x="35" y="42" font-size="28" text-anchor="middle" dominant-baseline="middle">${icon}</text>
-    </svg>`)}`;
+    </svg>`;
+    return createDataURL(svgContent);
   }
 
   create() {

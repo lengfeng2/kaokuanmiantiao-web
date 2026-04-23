@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { CHOP_ITEMS, GameData } from "@/game/types";
+import { createDataURL } from "@/game/utils/base64";
 
 interface ChopItem {
   key: string;
@@ -49,16 +50,14 @@ export default class ChopScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image(
-      "knife",
-      `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120" viewBox="0 0 80 120">
+    const knifeSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120" viewBox="0 0 80 120">
         <rect x="30" y="80" width="20" height="35" rx="5" fill="#8B4513"/>
         <rect x="25" y="75" width="30" height="10" rx="3" fill="#A0522D"/>
         <polygon points="40,5 55,75 25,75" fill="#C0C0C0"/>
         <polygon points="40,5 50,75 40,70" fill="#D3D3D3"/>
         <rect x="35" y="10" width="5" height="55" fill="#FFFFFF" opacity="0.3"/>
-      </svg>`)}`
-    );
+      </svg>`;
+    this.load.image("knife", createDataURL(knifeSVG));
 
     CHOP_ITEMS.forEach((key) => {
       const info = this.itemInfo[key];
@@ -69,10 +68,11 @@ export default class ChopScene extends Phaser.Scene {
 
   private createItemSVG(color: number, icon: string): string {
     const colorHex = "#" + color.toString(16).padStart(6, "0");
-    return `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
       <ellipse cx="50" cy="50" rx="40" ry="35" fill="${colorHex}" stroke="#FFFFFF" stroke-width="2"/>
       <text x="50" y="55" font-size="36" text-anchor="middle" dominant-baseline="middle">${icon}</text>
-    </svg>`)}`;
+    </svg>`;
+    return createDataURL(svgContent);
   }
 
   create() {

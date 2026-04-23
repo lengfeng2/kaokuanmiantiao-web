@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { INGREDIENTS, GameData } from "@/game/types";
+import { createDataURL } from "@/game/utils/base64";
 
 interface IngredientSprite {
   key: string;
@@ -58,10 +59,11 @@ export default class PrepareScene extends Phaser.Scene {
   }
 
   private createIngredientSVG(color: string, icon: string): string {
-    return `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+    const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
       <circle cx="50" cy="50" r="45" fill="${color}" stroke="#FFFFFF" stroke-width="3"/>
       <text x="50" y="60" font-size="40" text-anchor="middle" dominant-baseline="middle">${icon}</text>
-    </svg>`)}`;
+    </svg>`;
+    return createDataURL(svgContent);
   }
 
   private getColorHex(color: number): string {
