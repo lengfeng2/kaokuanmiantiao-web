@@ -25,7 +25,6 @@ export default class ChopScene extends Phaser.Scene {
   private titleText!: Phaser.GameObjects.Text;
   private instructionText!: Phaser.GameObjects.Text;
   private selectedItem: ChopItem | null = null;
-  private particles!: Phaser.GameObjects.Particles.ParticleEmitter;
 
   private itemInfo: { [key: string]: { name: string; color: number; icon: string } } = {
     beef: { name: "牛肉", color: 0xF87171, icon: "🥩" },
@@ -102,18 +101,6 @@ export default class ChopScene extends Phaser.Scene {
     this.knife = this.add.image(centerX + 180, centerY + 100, "knife");
     this.knife.setScale(0.8);
     this.knife.setOrigin(0.5, 0.9);
-
-    const particles = this.add.particles(0, 0, {
-      speed: { min: 50, max: 150 },
-      angle: { min: 200, max: 340 },
-      scale: { start: 0.4, end: 0 },
-      lifespan: 800,
-      gravityY: 300,
-      quantity: 5,
-      on: false,
-    });
-    this.particles = particles.createEmitter();
-    this.particles.setPosition(centerX, centerY + 50);
 
     const positions = [
       { x: centerX - 250, y: centerY - 120 },
@@ -235,12 +222,39 @@ export default class ChopScene extends Phaser.Scene {
     this.instructionText.setText(`已选中：${item.name} - 点击砧板切碎它！`);
   }
 
+  private spawnChopParticles(x: number, y: number, color: number): void {
+    const particleCount = 5;
+    
+    for (let i = 0; i < particleCount; i++) {
+      const angle = (Math.random() * 140 + 200) * (Math.PI / 180);
+      const speed = Math.random() * 100 + 50;
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+      const size = Math.random() * 8 + 4;
+
+      const particle = this.add.circle(x, y, size, color);
+      particle.setAlpha(0.8);
+
+      this.tweens.add({
+        targets: particle,
+        x: x + vx,
+        y: y + vy + 150,
+        scale: 0,
+        alpha: 0,
+        duration: 800,
+        ease: "Quad.out",
+        onComplete: () => {
+          particle.destroy();
+        },
+      });
+    }
+  }
+
   private chopItem(item: ChopItem, x: number, y: number): void {
     item.chopCount++;
 
     const info = this.itemInfo[item.key];
-    this.particles.setTint(info.color);
-    this.particles.explode();
+    this.spawnChopParticles(this.cuttingBoard.x, this.cuttingBoard.y, info.color);
 
     const angle = Math.random() * 60 - 30;
     this.tweens.add({

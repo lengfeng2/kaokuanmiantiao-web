@@ -242,9 +242,15 @@ export default class PrepareScene extends Phaser.Scene {
       targets: icon,
       alpha: 1,
       scale: 1.3,
-      duration: 200,
-      yoyo: true,
+      duration: 300,
       ease: "Back.out",
+      onComplete: () => {
+        this.tweens.add({
+          targets: icon,
+          scale: 1,
+          duration: 200,
+        });
+      },
     });
 
     this.tweens.add({

@@ -32,7 +32,6 @@ export default class PlateScene extends Phaser.Scene {
   private titleText!: Phaser.GameObjects.Text;
   private instructionText!: Phaser.GameObjects.Text;
   private congratulationsText!: Phaser.GameObjects.Text;
-  private confettiParticles!: Phaser.GameObjects.Particles.ParticleEmitter;
 
   private decorationList = [
     { key: "parsley", name: "香菜", icon: "🌿", color: 0x22C55E },
@@ -79,6 +78,45 @@ export default class PlateScene extends Phaser.Scene {
       <text x="35" y="42" font-size="28" text-anchor="middle" dominant-baseline="middle">${icon}</text>
     </svg>`;
     return createDataURL(svgContent);
+  }
+
+  private spawnConfetti(x: number, y: number, count: number, spread: number = 360): void {
+    const colors = [0xFF6B67, 0xFCD34D, 0x22C55E, 0x60A5FA, 0xA78BFA];
+    
+    for (let i = 0; i < count; i++) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = Math.random() * 8 + 4;
+      const useRect = Math.random() > 0.5;
+
+      let confetti: Phaser.GameObjects.Shape;
+      if (useRect) {
+        confetti = this.add.rectangle(x, y, size * 1.5, size, color);
+        confetti.setAngle(Math.random() * 360);
+      } else {
+        confetti = this.add.circle(x, y, size / 2, color);
+      }
+      confetti.setAlpha(0.9);
+
+      const angleRad = (Math.random() * spread - spread / 2) * (Math.PI / 180);
+      const speed = Math.random() * 150 + 100;
+      const vx = Math.cos(angleRad) * speed;
+      const vy = Math.sin(angleRad) * speed;
+      const rotateSpeed = (Math.random() - 0.5) * 720;
+
+      this.tweens.add({
+        targets: confetti,
+        x: x + vx,
+        y: y + vy + 200,
+        alpha: 0,
+        angle: confetti.angle + rotateSpeed,
+        scale: 0.3,
+        duration: 2000 + Math.random() * 1000,
+        ease: "Quad.out",
+        onComplete: () => {
+          confetti.destroy();
+        },
+      });
+    }
   }
 
   create() {
@@ -277,18 +315,6 @@ export default class PlateScene extends Phaser.Scene {
       this.showCelebration();
     });
 
-    const particles = this.add.particles(0, 0, {
-      speed: { min: 100, max: 200 },
-      angle: { min: 0, max: 360 },
-      scale: { start: 0.5, end: 0 },
-      lifespan: 2000,
-      gravityY: 200,
-      quantity: 1,
-      on: false,
-    });
-    this.confettiParticles = particles.createEmitter();
-    this.confettiParticles.setTint(0xFF6B67, 0xFCD34D, 0x22C55E, 0x60A5FA, 0xA78BFA);
-
     this.add.text(centerX - 300, centerY - 180, "装饰品区", {
       fontSize: "18px",
       fontFamily: "'Comic Sans MS', cursive",
@@ -370,8 +396,7 @@ export default class PlateScene extends Phaser.Scene {
     this.congratulationsText.setText("🎉 恭喜你！\n美味的烤宽面条做好了！");
     this.congratulationsText.setColor("#22C55E");
 
-    this.confettiParticles.setPosition(centerX, centerY - 200);
-    this.confettiParticles.explode(50);
+    this.spawnConfetti(centerX, centerY - 200, 50, 360);
 
     this.tweens.add({
       targets: [this.lasagna, ...this.lasagnaLayers],
@@ -387,14 +412,11 @@ export default class PlateScene extends Phaser.Scene {
     const centerX = this.cameras.main.centerX;
     const centerY = this.cameras.main.centerY;
 
-    this.confettiParticles.setPosition(centerX, 0);
-    this.confettiParticles.setAngle({ min: 200, max: 340 });
-    this.confettiParticles.setSpeed({ min: 150, max: 300 });
-    this.confettiParticles.explode(100);
+    this.spawnConfetti(centerX, 0, 100, 140);
 
     for (let i = 0; i < 5; i++) {
       this.time.delayedCall(i * 200, () => {
-        this.confettiParticles.explode(30);
+        this.spawnConfetti(centerX, 0, 30, 140);
       });
     }
 

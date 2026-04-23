@@ -34,8 +34,8 @@ export default class BakeScene extends Phaser.Scene {
   private totalBakeTime: number = 10;
   private temperature: number = 0;
   private targetTemperature: number = 180;
-  private particles!: Phaser.GameObjects.Particles.ParticleEmitter;
   private glowEffect!: Phaser.GameObjects.Graphics;
+  private smokeTimer!: Phaser.Time.TimerEvent;
 
   private layerInfo = [
     { key: "sauce", name: "肉酱", icon: "🥫", color: 0xDC2626 },
@@ -198,24 +198,56 @@ export default class BakeScene extends Phaser.Scene {
       });
     });
 
-    const particles = this.add.particles(0, 0, {
-      speed: { min: 30, max: 80 },
-      angle: { min: 270, max: 270 },
-      scale: { start: 0.3, end: 0 },
-      lifespan: 1500,
-      gravityY: -50,
-      quantity: 2,
-      on: false,
-    });
-    this.particles = particles.createEmitter();
-    this.particles.setPosition(centerX, centerY);
-    this.particles.setTint(0xFF6B00, 0xFFD700, 0xFF4500);
-
     this.add.text(centerX - 300, centerY + 230, "💡 提示：点击烤盘放进烤箱", {
       fontSize: "14px",
       fontFamily: "'Comic Sans MS', cursive",
       color: "#991B1B",
     });
+  }
+
+  private spawnSmoke(x: number, y: number): void {
+    const colors = [0xFF6B00, 0xFFD700, 0xFF4500];
+    
+    for (let i = 0; i < 2; i++) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = Math.random() * 10 + 5;
+      const startX = x + (Math.random() - 0.5) * 50;
+      const startY = y + (Math.random() - 0.5) * 30;
+
+      const smoke = this.add.circle(startX, startY, size, color);
+      smoke.setAlpha(0.6);
+
+      this.tweens.add({
+        targets: smoke,
+        y: startY - Math.random() * 100 - 50,
+        scale: 1.5,
+        alpha: 0,
+        duration: 1500 + Math.random() * 500,
+        ease: "Quad.out",
+        onComplete: () => {
+          smoke.destroy();
+        },
+      });
+    }
+  }
+
+  private startSmoke(): void {
+    const centerX = this.cameras.main.centerX;
+    const centerY = this.cameras.main.centerY;
+
+    this.smokeTimer = this.time.addEvent({
+      delay: 150,
+      callback: () => {
+        this.spawnSmoke(centerX, centerY);
+      },
+      loop: true,
+    });
+  }
+
+  private stopSmoke(): void {
+    if (this.smokeTimer) {
+      this.smokeTimer.remove();
+    }
   }
 
   private moveDishToOven(): void {
@@ -247,7 +279,7 @@ export default class BakeScene extends Phaser.Scene {
     this.instructionText.setText("正在烘烤中... 等待美味出炉！");
     this.instructionText.setColor("#F59E0B");
 
-    this.particles.start();
+    this.startSmoke();
 
     this.tweens.add({
       targets: this.glowEffect,
@@ -291,7 +323,7 @@ export default class BakeScene extends Phaser.Scene {
 
   private finishBaking(): void {
     this.isBaking = false;
-    this.particles.stop();
+    this.stopSmoke();
 
     const centerX = this.cameras.main.centerX;
     const centerY = this.cameras.main.centerY;
